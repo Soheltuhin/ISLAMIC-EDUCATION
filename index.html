@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>শিশু শিক্ষা — MOHAMMAD SOHEL HOSSAIN</title>
+<style>
+:root{--primary:#047857;--bg:#ecfdf5;--ink:#1f2937;--gold:#d97706}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans Bengali','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:10px;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+header,.ayah-box,.controls,.grid,.navrow{width:100%;max-width:500px}
+header{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.06);margin-bottom:10px}
+.title{font-weight:700;font-size:17px;color:var(--primary)}
+.author{font-size:10px;color:#6b7280}
+.lvl-btn{background:var(--primary);color:#fff;border:0;padding:8px 14px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
+.ayah-box{background:#fff;padding:14px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.07);text-align:center;margin-bottom:10px;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+#ayahMeta{font-size:12px;color:var(--primary);margin-bottom:4px}
+.arabic-text{font-size:30px;line-height:1.9;direction:rtl;font-family:'Amiri','Scheherazade New','Traditional Arabic',serif;margin-bottom:8px;overflow-wrap:anywhere}
+.char-done{color:#059669}
+.char-pending{color:#9ca3af}
+.bangla-text{font-size:14px;color:#4b5563;line-height:1.5}
+.progress{height:6px;background:#e5e7eb;border-radius:3px;margin-top:10px;overflow:hidden}
+#bar{height:100%;width:0;background:#10b981;transition:width .2s}
+#starBanner{display:none;font-size:20px;color:var(--gold);font-weight:700;margin-top:8px}
+.controls{display:flex;gap:5px;margin-bottom:10px}
+.ctrl-btn{flex:1;background:#fff;border:1px solid #d1d5db;padding:9px 2px;border-radius:10px;font-size:12px;cursor:pointer;font-weight:700;font-family:inherit}
+.ctrl-btn:active{background:#e5e7eb}
+.ctrl-btn:focus-visible,.lvl-btn:focus-visible,.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;touch-action:none}
+.tile{background:#fff;border:2px solid #a7f3d0;border-radius:12px;height:62px;display:flex;align-items:center;justify-content:center;font-size:30px;font-family:'Amiri','Scheherazade New','Traditional Arabic',serif;box-shadow:0 3px 0 #6ee7b7;cursor:pointer;direction:rtl}
+.tile:active{transform:scale(.95)}
+.shake{animation:shake .3s;border-color:#ef4444;background:#fee2e2}
+.hint{animation:glow .8s infinite alternate;border-color:#f59e0b;background:#fef3c7}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes glow{from{box-shadow:0 0 4px #f59e0b}to{box-shadow:0 0 18px #f59e0b}}
+.navrow{display:flex;gap:8px;margin-top:12px}
+.navrow button{flex:1;padding:11px;border-radius:10px;border:0;background:var(--primary);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.navrow button.alt{background:#fff;color:var(--primary);border:1px solid var(--primary)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);justify-content:center;align-items:center;z-index:100}
+.modal-content{background:#fff;width:92%;max-width:420px;padding:16px;border-radius:14px;max-height:82vh;display:flex;flex-direction:column}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.search-box{display:flex;gap:6px;margin-bottom:10px}
+.search-box input{flex:1;padding:9px;border:1px solid #ccc;border-radius:8px;font-size:14px;-webkit-user-select:text;user-select:text}
+.search-box button,.mhead button,.pager button{padding:8px 12px;border:1px solid #d1d5db;background:#f9fafb;border-radius:8px;cursor:pointer;font-family:inherit}
+.lvl-list{overflow-y:auto;flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lvl-item{padding:9px 2px;border:1px solid #e5e7eb;border-radius:8px;text-align:center;font-size:12px;cursor:pointer}
+.lvl-item.current{outline:2px solid var(--primary)}
+.lvl-item.completed{background:#d1fae5;border-color:#10b981;font-weight:700}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px}
+#msg{font-size:12px;color:#b91c1c;min-height:16px;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.shake,.hint{animation:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="title">শিশু শিক্ষা</div>
+    <div class="author">উদ্ভাবক: MOHAMMAD SOHEL HOSSAIN</div>
+  </div>
+  <button class="lvl-btn" onclick="openModal()">লেভেল: <span id="lvlDisplay">1</span></button>
+</header>
+
+<div class="ayah-box">
+  <div id="ayahMeta"></div>
+  <div class="arabic-text" id="arabicDisplay">লোড হচ্ছে...</div>
+  <div class="bangla-text" id="banglaDisplay"></div>
+  <div class="progress"><div id="bar"></div></div>
+  <div id="starBanner">★ মাশাআল্লাহ! লেভেল সম্পন্ন ★</div>
+</div>
+
+<div class="controls">
+  <button class="ctrl-btn" id="soundBtn" onclick="toggleSound()">🔊 চালু</button>
+  <button class="ctrl-btn" onclick="playTilawat()">🎧 তিলাওয়াত</button>
+  <button class="ctrl-btn" onclick="showHint()">💡 ইঙ্গিত</button>
+  <button class="ctrl-btn" onclick="shuffleGrid()">🔀 সাজান</button>
+  <button class="ctrl-btn" onclick="initLevel(currentLevel)">↻ নতুন</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="navrow">
+  <button class="alt" onclick="initLevel(currentLevel-1)">‹ আগের লেভেল</button>
+  <button onclick="initLevel(currentLevel+1)">পরের লেভেল ›</button>
+</div>
+
+<div class="modal" id="levelModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content">
+    <div class="mhead"><b>লেভেল নির্বাচন (১ – ৯৯৯৯)</b><button onclick="closeModal()" aria-label="বন্ধ করুন">✖</button></div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="লেভেল (500) বা সূরা:আয়াত (2:255)" onkeydown="if(event.key==='Enter')searchLevel()">
+      <button onclick="searchLevel()">যান</button>
+    </div>
+    <div id="msg"></div>
+    <div class="lvl-list" id="lvlList"></div>
+    <div class="pager">
+      <button onclick="changePage(-1)">‹ আগের</button>
+      <span id="pageInfo"></span>
+      <button onclick="changePage(1)">পরের ›</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOTAL = 9999, AYAH_COUNT = 6236, PAGE = 200;
+const BISMILLAH_WORDS = 4;
+let quranData = [];
+function load(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; } }
+function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+let currentLevel = parseInt(load('shishu_last_lvl', 1)) || 1;
+let completed = new Set(load('shishu_completed', []));
+let soundEnabled = true, targetUnits = [], currentIndex = 0, wrongCount = 0, currentAyahObj = null;
+let modalPage = 0, locked = false;
+const tilawatAudio = new Audio();
+let unitAudio = null;
+
+const toBn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+
+/* ---------- Data ---------- */
+function cleanData(list) {
+  // alquran.cloud প্রতি সূরার ১ম আয়াতের আগে বিসমিল্লাহ জুড়ে দেয় (ফাতিহা ও তাওবা বাদে)
+  list.forEach(x => {
+    if (x.ayah === 1 && x.surah !== 1 && x.surah !== 9) {
+      const w = x.ar.trim().split(/\s+/);
+      if (w.length > BISMILLAH_WORDS && /^بِسْمِ|^بِسْمِ/.test(w[0].normalize('NFC')) ) x.ar = w.slice(BISMILLAH_WORDS).join(' ');
+    }
+  });
+  return list;
+}
+
+async function loadData() {
+  try {
+    const res = await fetch('quran.json');
+    if (!res.ok) throw new Error('no local json');
+    quranData = await res.json();
+  } catch (e) {
+    try {
+      const [arRes, bnRes] = await Promise.all([
+        fetch('https://api.alquran.cloud/v1/quran/quran-uthmani'),
+        fetch('https://api.alquran.cloud/v1/quran/bn.bengali')
+      ]);
+      const ar = await arRes.json(), bn = await bnRes.json();
+      let lvl = 1;
+      quranData = [];
+      for (let s = 0; s < 114; s++) {
+        const sa = ar.data.surahs[s], sb = bn.data.surahs[s];
+        for (let a = 0; a < sa.ayahs.length; a++) {
+          quranData.push({ level: lvl++, surah: sa.number, ayah: sa.ayahs[a].numberInSurah, surahName: sa.name, ar: sa.ayahs[a].text, bn: sb.ayahs[a].text });
+        }
+      }
+    } catch (err) {
+      quranData = [{ level: 1, surah: 1, ayah: 1, surahName: "سُورَةُ ٱلْفَاتِحَةِ", ar: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", bn: "পরম করুণাময় অতি দয়ালু আল্লাহর নামে।" }];
+    }
+  }
+  // বিসমিল্লাহ পরিষ্কার শুধু ডেটা API থেকে এলে দরকার; quran.json-ও একই API থেকে তৈরি, তাই দুই ক্ষেত্রেই চালানো হয়
+  cleanData(quranData);
+  initLevel(currentLevel);
+}
+
+/* ---------- Arabic units ---------- */
+function parseArabicUnits(text) {
+  const clean = text.replace(/[\u06D6-\u06DC\u06DF-\u06E0\u06E2-\u06ED\u0640\u08D3-\u08FF]/g, '').trim();
+  const diac = /[\u064B-\u065F\u0670\u06E1]/;
+  const units = [];
+  for (const ch of clean) {
+    if (/\s/.test(ch)) continue;
+    if (diac.test(ch) && units.length) units[units.length - 1] += ch;
+    else units.push(ch);
+  }
+  return units;
+}
+
+/* ---------- Audio ---------- */
+function speakFallback(unit) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(unit);
+  u.lang = 'ar-SA'; u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+function playUnitAudio(unit) {
+  if (!soundEnabled) return;
+  const codes = Array.from(unit).map(c => c.codePointAt(0).toString(16).padStart(4, '0'));
+  if (unitAudio) { unitAudio.pause(); }
+  unitAudio = new Audio(`audio/${codes.join('_')}.mp3`);
+  unitAudio.onerror = () => speakFallback(unit);
+  unitAudio.play().catch(() => speakFallback(unit));
+}
+function playTilawat() {
+  if (!soundEnabled || !currentAyahObj) return;
+  const s = String(currentAyahObj.surah).padStart(3, '0');
+  const a = String(currentAyahObj.ayah).padStart(3, '0');
+  tilawatAudio.src = `https://everyayah.com/data/Alafasy_128kbps/${s}${a}.mp3`;
+  tilawatAudio.play().catch(() => {});
+}
+
+/* ---------- Level ---------- */
+function initLevel(lvl) {
+  if (!quranData.length) return;
+  lvl = Math.min(TOTAL, Math.max(1, lvl));
+  currentLevel = lvl;
+  save('shishu_last_lvl', lvl);
+  document.getElementById('lvlDisplay').innerText = lvl;
+  document.getElementById('starBanner').style.display = 'none';
+  tilawatAudio.pause();
+  const max = quranData.length;
+
+  if (lvl <= AYAH_COUNT) {
+    currentAyahObj = quranData[Math.min(lvl, max) - 1];
+    document.getElementById('ayahMeta').innerText = `${currentAyahObj.surahName} (${toBn(currentAyahObj.surah)}:${toBn(currentAyahObj.ayah)})`;
+  } else {
+    const base = quranData[(lvl - AYAH_COUNT - 1) % max];
+    const last5 = base.ar.trim().split(/\s+/).slice(-5).join(' ');
+    currentAyahObj = { ...base, ar: last5, bn: `(অনুশীলন — শেষ ৫ শব্দ) ${base.bn}` };
+    document.getElementById('ayahMeta').innerText = `অনুশীলন লেভেল ${toBn(lvl)} (সূরা ${toBn(base.surah)}:${toBn(base.ayah)})`;
+  }
+  targetUnits = parseArabicUnits(currentAyahObj.ar);
+  currentIndex = 0; wrongCount = 0; locked = false;
+  renderAyah();
+  buildGrid();
+}
+
+function renderAyah() {
+  let i = 0, html = '';
+  currentAyahObj.ar.trim().split(/\s+/).forEach(word => {
+    parseArabicUnits(word).forEach(u => {
+      html += `<span class="${i < currentIndex ? 'char-done' : 'char-pending'}">${u}</span>`;
+      i++;
+    });
+    html += ' ';
+  });
+  document.getElementById('arabicDisplay').innerHTML = html;
+  document.getElementById('banglaDisplay').innerText = currentAyahObj.bn;
+  document.getElementById('bar').style.width = (targetUnits.length ? currentIndex / targetUnits.length * 100 : 0) + '%';
+}
+
+/* ---------- Grid ---------- */
+function randomUnit() {
+  const src = targetUnits.length ? targetUnits : ['بَ', 'تِ', 'ثُ', 'جَ', 'حِ', 'خُ'];
+  return src[Math.floor(Math.random() * src.length)];
+}
+function makeTile(unit) {
+  const d = document.createElement('div');
+  d.className = 'tile';
+  d.innerText = unit;
+  d.dataset.unit = unit;
+  return d;
+}
+function buildGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const pool = targetUnits.slice(currentIndex, currentIndex + 12);
+  while (pool.length < 20) pool.push(randomUnit());
+  pool.sort(() => Math.random() - 0.5);
+  pool.forEach(u => grid.appendChild(makeTile(u)));
+}
+function ensureNextTileExists() {
+  const expected = targetUnits[currentIndex];
+  if (expected === undefined) return;
+  const tiles = Array.from(document.querySelectorAll('.tile'));
+  if (tiles.some(t => t.dataset.unit === expected)) return;
+  const spare = tiles[Math.floor(Math.random() * tiles.length)];
+  spare.innerText = expected; spare.dataset.unit = expected;
+}
+function setTile(tile, unit) { tile.innerText = unit; tile.dataset.unit = unit; }
+
+function handleTileSelect(tile) {
+  if (locked || currentIndex >= targetUnits.length) return;
+  const selected = tile.dataset.unit, expected = targetUnits[currentIndex];
+  if (selected === expected) {
+    playUnitAudio(selected);
+    wrongCount = 0;
+    document.querySelectorAll('.tile').forEach(t => t.classList.remove('hint', 'shake'));
+    currentIndex++;
+    renderAyah();
+    if (currentIndex >= targetUnits.length) { levelComplete(); return; }
+    const upcoming = targetUnits.slice(currentIndex, currentIndex + 12);
+    setTile(tile, upcoming[Math.floor(Math.random() * upcoming.length)]);
+    ensureNextTileExists();
+  } else {
+    tile.classList.remove('shake'); void tile.offsetWidth; tile.classList.add('shake');
+    if (++wrongCount >= 2) showHint();
+  }
+}
+
+/* আঙুল টেনে বাছাই */
+(function () {
+  const grid = document.getElementById('grid');
+  let down = false, last = null;
+  const pick = e => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const t = el && el.closest && el.closest('.tile');
+    if (t && grid.contains(t) && t !== last) { last = t; handleTileSelect(t); }
+    else if (!t) last = null;
+  };
+  grid.addEventListener('pointerdown', e => { down = true; last = null; pick(e); });
+  grid.addEventListener('pointermove', e => { if (down) pick(e); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => grid.addEventListener(ev, () => { down = false; last = null; }));
+})();
+
+function levelComplete() {
+  locked = true;
+  document.getElementById('starBanner').style.display = 'block';
+  if (!completed.has(currentLevel)) { completed.add(currentLevel); save('shishu_completed', [...completed]); }
+  setTimeout(playTilawat, 500);
+}
+
+/* ---------- Buttons ---------- */
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundBtn').innerText = soundEnabled ? '🔊 চালু' : '🔇 বন্ধ';
+  if (!soundEnabled) { tilawatAudio.pause(); if (unitAudio) unitAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+}
+function showHint() {
+  const expected = targetUnits[currentIndex];
+  if (expected === undefined) return;
+  document.querySelectorAll('.tile').forEach(t => { if (t.dataset.unit === expected) t.classList.add('hint'); });
+}
+function shuffleGrid() {
+  const grid = document.getElementById('grid');
+  Array.from(grid.children).sort(() => Math.random() - 0.5).forEach(t => grid.appendChild(t));
+}
+
+/* ---------- Modal & search ---------- */
+function renderModal() {
+  const list = document.getElementById('lvlList');
+  list.innerHTML = '';
+  const start = modalPage * PAGE + 1, end = Math.min(TOTAL, start + PAGE - 1);
+  for (let i = start; i <= end; i++) {
+    const item = document.createElement('div');
+    item.className = 'lvl-item' + (completed.has(i) ? ' completed' : '') + (i === currentLevel ? ' current' : '');
+    item.innerText = toBn(i) + (completed.has(i) ? ' ★' : '');
+    item.onclick = () => { initLevel(i); closeModal(); };
+    list.appendChild(item);
+  }
+  document.getElementById('pageInfo').innerText = `${toBn(start)} – ${toBn(end)}`;
+}
+function openModal() {
+  modalPage = Math.floor((currentLevel - 1) / PAGE);
+  document.getElementById('msg').innerText = '';
+  renderModal();
+  document.getElementById('levelModal').style.display = 'flex';
+  const cur = document.querySelector('.lvl-item.current');
+  if (cur) cur.scrollIntoView({ block: 'center' });
+}
+function closeModal() { document.getElementById('levelModal').style.display = 'none'; }
+function changePage(d) {
+  const maxPage = Math.floor((TOTAL - 1) / PAGE);
+  modalPage = Math.min(maxPage, Math.max(0, modalPage + d));
+  renderModal();
+}
+function searchLevel() {
+  const msg = document.getElementById('msg');
+  const raw = document.getElementById('searchInput').value.trim()
+    .replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+  msg.innerText = '';
+  if (!raw) return;
+  if (raw.includes(':')) {
+    const [s, a] = raw.split(':').map(Number);
+    const found = quranData.find(x => x.surah === s && x.ayah === a);
+    if (found) { initLevel(found.level); closeModal(); }
+    else msg.innerText = 'এই সূরা:আয়াত পাওয়া যায়নি।';
+  } else {
+    const n = parseInt(raw);
+    if (n >= 1 && n <= TOTAL) { initLevel(n); closeModal(); }
+    else msg.innerText = '১ থেকে ৯৯৯৯ এর মধ্যে একটি লেভেল লিখুন।';
+  }
+}
+
+loadData();
+</script>
+</body>
+</html>
